@@ -1,0 +1,18 @@
+# Environment & local credentials
+.env
+*.local.cnf
+my.cnf
+node_modules/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Temporary SQL dumps & logs
+*.log
+*.bak
+*.tmp
+dump_*.sql
