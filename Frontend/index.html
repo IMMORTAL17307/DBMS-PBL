@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance &amp; Budgeting — CSL0311 Portal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">PF</div>
+        <div>
+          <div class="brand-title">Finance Ledger</div>
+          <div class="brand-sub">CSL0311 DBMS Project</div>
+        </div>
+      </div>
+
+      <div class="user-switcher">
+        <label for="userSelect">Active Profile</label>
+        <select id="userSelect"></select>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="overview">Overview &amp; Cashflow</button>
+        <button class="nav-btn" data-tab="accounts">Accounts (Rule 1 &amp; 5)</button>
+        <button class="nav-btn" data-tab="transactions">Ledger &amp; Transfers (Rule 2–4, 10)</button>
+        <button class="nav-btn" data-tab="budgets">Budgets (Rule 6 &amp; 7)</button>
+        <button class="nav-btn" data-tab="goals">Goals &amp; Recurrences (Rule 8 &amp; 9)</button>
+        <button class="nav-btn" data-tab="audit">Audit Log (Rule 10)</button>
+      </nav>
+
+      <div class="mode-pill" id="modePill">Checking mode...</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Overview &amp; Cashflow</h1>
+          <p class="subtitle">Relational Ledger powered by <code>personal_finance_db</code> (8 tables, 5 views, 3 triggers, 3 procedures)</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="badge-rule">10 Business Rules Active</span>
+        </div>
+      </header>
+
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- TAB: OVERVIEW -->
+      <section id="tab-overview" class="tab-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Net Worth (Derived)</div>
+            <div class="kpi-value" id="kpiNetWorth">₹0.00</div>
+            <div class="kpi-hint">From <code>view_account_balances</code></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Accounts</div>
+            <div class="kpi-value" id="kpiAccounts">0</div>
+            <div class="kpi-hint">Bank, Credit &amp; Cash</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Active Budgets</div>
+            <div class="kpi-value" id="kpiBudgets">0</div>
+            <div class="kpi-hint">Transfers excluded automatically</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Audit Log Entries</div>
+            <div class="kpi-value" id="kpiAudits">0</div>
+            <div class="kpi-hint">Immutable JSON snapshots</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>Monthly Cashflow (<code>view_monthly_cashflow</code>)</h2>
+            <table>
+              <thead>
+                <tr><th>Month</th><th>Income</th><th>Expense</th><th>Net Savings</th></tr>
+              </thead>
+              <tbody id="cashflowBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Account Balances (<code>view_account_balances</code>)</h2>
+            <table>
+              <thead>
+                <tr><th>Account</th><th>Type</th><th>Opening</th><th>Current</th></tr>
+              </thead>
+              <tbody id="overviewAccountsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ACCOUNTS -->
+      <section id="tab-accounts" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <h2>Add Financial Account (Rule 1)</h2>
+            <form id="accountForm" class="stack-form">
+              <label>Account Name <input type="text" id="accName" required placeholder="e.g., ICICI Savings"></label>
+              <label>Account Type
+                <select id="accType">
+                  <option value="Bank">Bank</option>
+                  <option value="Credit">Credit</option>
+                  <option value="Cash">Cash</option>
+                </select>
+              </label>
+              <label>Opening Balance (₹) <input type="number" step="0.01" id="accOpening" value="0.00" required></label>
+              <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Live Derived Balances</h2>
+            <table>
+              <thead>
+                <tr><th>ID</th><th>Account</th><th>Type</th><th>Opening</th><th>Credits</th><th>Debits</th><th>Current Balance</th></tr>
+              </thead>
+              <tbody id="accountsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: TRANSACTIONS & TRANSFERS -->
+      <section id="tab-transactions" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <h2>Post Transaction (Rules 2 &amp; 3)</h2>
+            <form id="txForm" class="stack-form">
+              <label>Account <select id="txAccount"></select></label>
+              <label>Category <select id="txCategory"></select></label>
+              <div class="form-row">
+                <label>Entry Type
+                  <select id="txType">
+                    <option value="Debit">Debit</option>
+                    <option value="Credit">Credit</option>
+                  </select>
+                </label>
+                <label>Amount (₹) <input type="number" step="0.01" id="txAmount" required placeholder="> 0"></label>
+              </div>
+              <label>Date <input type="date" id="txDate" required></label>
+              <label>Description <input type="text" id="txDesc" placeholder="Merchant or memo"></label>
+              <button type="submit" class="btn-primary">Post Transaction</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>Double-Entry Transfer (<code>sp_create_transfer</code>, Rule 4)</h2>
+            <form id="transferForm" class="stack-form">
+              <div class="form-row">
+                <label>From Account <select id="trFrom"></select></label>
+                <label>To Account <select id="trTo"></select></label>
+              </div>
+              <div class="form-row">
+                <label>Amount (₹) <input type="number" step="0.01" id="trAmount" required placeholder="> 0"></label>
+                <label>Date <input type="date" id="trDate" required></label>
+              </div>
+              <label>Description <input type="text" id="trDesc" value="Internal account transfer"></label>
+              <button type="submit" class="btn-primary">Execute Atomic Transfer</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header-row">
+            <h2>Ledger History (Immutable &mdash; Rule 10)</h2>
+            <span class="hint-text">Direct DELETE is blocked by trigger; use <strong>Correct</strong> to log an audited replacement.</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Date</th><th>Account</th><th>Category</th><th>Type</th>
+                <th>Amount</th><th>Link</th><th>Status</th><th>Description</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB: BUDGETS -->
+      <section id="tab-budgets" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <h2>Set Category Budget (Rule 6)</h2>
+            <form id="budgetForm" class="stack-form">
+              <label>Expense Category <select id="budCat"></select></label>
+              <div class="form-row">
+                <label>Period Start <input type="date" id="budStart" required></label>
+                <label>Period End <input type="date" id="budEnd" required></label>
+              </div>
+              <label>Target Amount (₹) <input type="number" step="0.01" id="budTarget" required value="5000.00"></label>
+              <button type="submit" class="btn-primary">Save Budget</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Budget Utilization (<code>view_budget_utilization</code>, Rule 7)</h2>
+            <table>
+              <thead>
+                <tr><th>Category</th><th>Window</th><th>Target</th><th>Spent</th><th>Remaining</th><th>Usage</th></tr>
+              </thead>
+              <tbody id="budgetsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: GOALS & RECURRENCES -->
+      <section id="tab-goals" class="tab-panel">
+        <div class="two-col">
+          <div class="card">
+            <h2>New Savings Goal (Rule 9)</h2>
+            <form id="goalForm" class="stack-form">
+              <label>Goal Name <input type="text" id="goalName" required placeholder="e.g., Emergency Reserve"></label>
+              <div class="form-row">
+                <label>Target Amount (₹) <input type="number" step="0.01" id="goalTarget" required></label>
+                <label>Saved So Far (₹) <input type="number" step="0.01" id="goalSaved" value="0.00"></label>
+              </div>
+              <label>Target Date <input type="date" id="goalDate" required></label>
+              <button type="submit" class="btn-primary">Create Goal</button>
+            </form>
+          </div>
+          <div class="card">
+            <h2>Schedule Recurring Bill (Rule 8)</h2>
+            <form id="recForm" class="stack-form">
+              <label>Title <input type="text" id="recTitle" required placeholder="e.g., Broadband Plan"></label>
+              <div class="form-row">
+                <label>Account <select id="recAccount"></select></label>
+                <label>Category <select id="recCategory"></select></label>
+              </div>
+              <div class="form-row">
+                <label>Amount (₹) <input type="number" step="0.01" id="recAmount" required></label>
+                <label>Frequency
+                  <select id="recFreq">
+                    <option value="Monthly">Monthly</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Quarterly">Quarterly</option>
+                    <option value="Yearly">Yearly</option>
+                  </select>
+                </label>
+              </div>
+              <label>Next Due Date <input type="date" id="recDue" required></label>
+              <button type="submit" class="btn-primary">Schedule Recurrence</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <h2>Savings Goals (<code>view_goal_progress</code>)</h2>
+            <table>
+              <thead><tr><th>Goal</th><th>Saved / Target</th><th>Progress</th><th>Target Date</th><th>Status</th></tr></thead>
+              <tbody id="goalsBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>Upcoming Recurrences (<code>view_upcoming_recurrences</code>)</h2>
+            <table>
+              <thead><tr><th>Title</th><th>Account</th><th>Amount</th><th>Frequency</th><th>Next Due</th><th>Action</th></tr></thead>
+              <tbody id="recBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: AUDIT LOG -->
+      <section id="tab-audit" class="tab-panel">
+        <div class="card">
+          <h2>Immutable Transaction Audit Trail (<code>audit_log</code>, Rule 10)</h2>
+          <table>
+            <thead>
+              <tr><th>Audit ID</th><th>Record ID</th><th>Action</th><th>Reason</th><th>Old Values (JSON)</th><th>New Values (JSON)</th><th>Timestamp</th></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CORRECT TRANSACTION (Rule 10) -->
+  <div id="correctModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Audited Transaction Correction (<code>sp_correct_transaction</code>)</h2>
+      <form id="correctForm" class="stack-form">
+        <input type="hidden" id="corrOldId">
+        <label>New Category <select id="corrCat"></select></label>
+        <div class="form-row">
+          <label>New Entry Type
+            <select id="corrType">
+              <option value="Debit">Debit</option>
+              <option value="Credit">Credit</option>
+            </select>
+          </label>
+          <label>New Amount (₹) <input type="number" step="0.01" id="corrAmount" required></label>
+        </div>
+        <label>New Date <input type="date" id="corrDate" required></label>
+        <label>New Description <input type="text" id="corrDesc"></label>
+        <label>Mandatory Audit Reason <input type="text" id="corrReason" required placeholder="e.g., Receipt verified total"></label>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="closeModalBtn">Cancel</button>
+          <button type="submit" class="btn-primary">Commit Audited Correction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
