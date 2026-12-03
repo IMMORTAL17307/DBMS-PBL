@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Personal Finance &amp; Budgeting — Relational Database Design and Implementation</title>
+<style>
+  @page {
+    size: A4;
+    margin: 22mm 20mm 22mm 20mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+      font-size: 9.5pt;
+      color: #222;
+    }
+  }
+  @page cover {
+    margin: 22mm 20mm 22mm 20mm;
+    @bottom-center { content: none; }
+  }
+  @page front {
+    margin: 22mm 20mm 22mm 20mm;
+    @bottom-center { content: none; }
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Liberation Serif", "Times New Roman", Georgia, serif;
+    font-size: 10.5pt;
+    line-height: 1.48;
+    color: #111111;
+    margin: 0;
+    padding: 0;
+  }
+
+  h1, h2, h3, h4, .sans {
+    font-family: "Liberation Sans", "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #0f172a;
+  }
+
+  .cover-page {
+    page: cover;
+    page-break-after: always;
+    text-align: center;
+    padding-top: 10mm;
+  }
+  .cover-uni {
+    font-family: "Liberation Serif", Georgia, serif;
+    font-size: 17pt;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+    margin-bottom: 4mm;
+  }
+  .cover-school {
+    font-size: 12pt;
+    font-weight: bold;
+    margin-bottom: 2mm;
+  }
+  .cover-dept {
+    font-size: 11pt;
+    margin-bottom: 16mm;
+  }
+  .cover-title {
+    font-family: "Liberation Serif", Georgia, serif;
+    font-size: 21pt;
+    font-weight: bold;
+    line-height: 1.25;
+    margin: 0 0 6mm 0;
+    text-transform: uppercase;
+  }
+  .cover-subtitle {
+    font-family: "Liberation Serif", Georgia, serif;
+    font-size: 13pt;
+    font-weight: bold;
+    margin-bottom: 14mm;
+  }
+  .cover-report-label {
+    font-size: 12.5pt;
+    font-weight: bold;
+    margin-bottom: 4mm;
+  }
+  .cover-course {
+    font-size: 11pt;
+    margin-bottom: 4mm;
+  }
+  .cover-degree-note {
+    font-size: 10.5pt;
+    margin-bottom: 2.5mm;
+  }
+  .cover-degree {
+    font-size: 11.5pt;
+    font-weight: bold;
+    margin-bottom: 14mm;
+  }
+  .cover-block-title {
+    font-size: 11pt;
+    font-weight: bold;
+    margin-bottom: 3mm;
+    margin-top: 6mm;
+  }
+  .cover-meta {
+    font-size: 10.5pt;
+    line-height: 1.65;
+  }
+
+  .front-page {
+    page: front;
+    page-break-after: always;
+    position: relative;
+    min-height: 245mm;
+  }
+  .roman-footer {
+    position: absolute;
+    bottom: -4mm;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 9.5pt;
+    color: #222;
+  }
+
+  .chapter-start {
+    page-break-before: always;
+  }
+  .main-body {
+    counter-reset: page 1;
+  }
+
+  h1.chapter-title {
+    font-size: 17pt;
+    font-weight: bold;
+    margin: 0 0 6mm 0;
+    padding-bottom: 2mm;
+    border-bottom: 0.5pt solid #cbd5e1;
+  }
+  h2.section-title {
+    font-size: 13pt;
+    font-weight: bold;
+    margin: 6.5mm 0 2.8mm 0;
+    page-break-after: avoid;
+  }
+  h3.subsection-title {
+    font-size: 11pt;
+    font-weight: bold;
+    margin: 4.5mm 0 2mm 0;
+    page-break-after: avoid;
+  }
+
+  p {
+    margin: 0 0 3.2mm 0;
+    text-align: left;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 3mm 0 4.5mm 0;
+    font-size: 9.2pt;
+    line-height: 1.35;
+  }
+  th, td {
+    border: 0.7pt solid #475569;
+    padding: 4.5px 6.5px;
+    vertical-align: top;
+    text-align: left;
+  }
+  th {
+    background-color: #e5e7eb;
+    font-family: "Liberation Sans", Arial, sans-serif;
+    font-weight: bold;
+    color: #111827;
+  }
+  tr {
+    page-break-inside: avoid;
+  }
+
+  code, pre {
+    font-family: "Consolas", "Liberation Mono", "Courier New", monospace;
+    font-size: 8.6pt;
+  }
+  code {
+    background-color: #f3f4f6;
+    padding: 0.5px 3px;
+    border-radius: 2px;
+  }
+  pre {
+    background-color: #f8fafc;
+    border: 0.6pt solid #cbd5e1;
+    padding: 7px 9px;
+    margin: 2.5mm 0 4mm 0;
+    white-space: pre-wrap;
+    line-height: 1.35;
+    page-break-inside: avoid;
+  }
+
+  .figure-box {
+    text-align: center;
+    margin: 3.5mm 0 4mm 0;
+    page-break-inside: avoid;
+  }
+  .figure-box img {
+    max-width: 100%;
+    height: auto;
+    border: 0.5pt solid #cbd5e1;
+  }
+  .figure-caption {
+    font-family: "Liberation Sans", Arial, sans-serif;
+    font-size: 9.2pt;
+    font-weight: bold;
+    margin-top: 2mm;
+    color: #111827;
+  }
+
+  .sig-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 6.5mm 0;
+    font-size: 10.5pt;
+  }
+  .sig-line {
+    display: inline-block;
+    border-bottom: 0.8pt solid #111;
+    min-width: 55mm;
+    height: 4mm;
+  }
+  .note-small {
+    font-size: 9pt;
+    color: #334155;
+    margin-top: -1.5mm;
+    margin-bottom: 3.5mm;
+  }
+  .ref-item {
+    margin-bottom: 3mm;
+    padding-left: 8mm;
+    text-indent: -8mm;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== COVER PAGE ==================== -->
+<div class="cover-page">
+  <div class="cover-uni">ITM UNIVERSITY, GWALIOR</div>
+  <div class="cover-school">School of Engineering and Technology</div>
+  <div class="cover-dept">Department of Computer Science &amp; Applications (CSA)</div>
+
+  <div class="cover-title">PERSONAL FINANCE &amp; BUDGETING</div>
+  <div class="cover-subtitle">Relational Database Design and Implementation</div>
+
+  <div class="cover-report-label">A Project Report</div>
+  <div class="cover-course">Database Management Systems (CSL0311)</div>
+  <div class="cover-degree-note">Submitted in partial fulfilment of the requirements for the degree of</div>
+  <div class="cover-degree">Bachelor of Technology (B.Tech.)</div>
+
+  <div class="cover-block-title">Submitted by</div>
+  <div class="cover-meta">
+    Ishant Khare (BETN1AI25014)<br>
+    Ritik Goswami (BETN1AI25005)<br>
+    Ayush Raj (BETN1AI25013)<br>
+    B.Tech. Semester III
+  </div>
+
+  <div class="cover-block-title" style="margin-top: 12mm;">Submitted to</div>
+  <div class="cover-meta">
+    Mr. Suraj Sharma<br>
+    Assistant Professor, Dept. of CSA<br><br>
+    November 2026
+  </div>
+</div>
+
+<!-- ==================== CERTIFICATE (ii) ==================== -->
+<div class="front-page">
+  <h1 class="chapter-title" style="border:none; margin-bottom:4mm;">Certificate</h1>
+  <p>
+    This is to certify that the project report entitled <strong>&ldquo;Personal Finance &amp; Budgeting: Relational
+    Database Design and Implementation&rdquo;</strong> is submitted in partial fulfilment of the requirements of the
+    Database Management Systems (CSL0311) course at ITM University, Gwalior.
+  </p>
+
+  <div style="margin-top: 10mm; line-height: 2.1;">
+    <div><strong>Student names and roll numbers:</strong> Ishant Khare (BETN1AI25014), Ritik Goswami (BETN1AI25005), Ayush Raj (BETN1AI25013)</div>
+    <div><strong>Faculty guide:</strong> Mr. Suraj Sharma</div>
+    <div><strong>Designation:</strong> Assistant Professor, Dept. of CSA</div>
+  </div>
+
+  <div class="sig-row" style="margin-top: 16mm;">
+    <div>Signature: <span class="sig-line"></span></div>
+    <div>Date: <span class="sig-line"></span></div>
+  </div>
+
+  <div class="roman-footer">ii</div>
+</div>
+
+<!-- ==================== DECLARATION (iii) ==================== -->
+<div class="front-page">
+  <h1 class="chapter-title" style="border:none; margin-bottom:4mm;">Declaration</h1>
+  <p>
+    We submit this project report for the Database Management Systems (CSL0311) course. By signing below, we confirm
+    the accuracy of our stated contributions and acknowledge the use of source materials and official MySQL
+    documentation.
+  </p>
+
+  <div style="margin-top: 10mm;">
+    <div class="sig-row">
+      <div>Ishant Khare (BETN1AI25014)</div>
+      <div>Signature: <span class="sig-line"></span></div>
+    </div>
+    <div class="sig-row">
+      <div>Ritik Goswami (BETN1AI25005)</div>
+      <div>Signature: <span class="sig-line"></span></div>
+    </div>
+    <div class="sig-row">
+      <div>Ayush Raj (BETN1AI25013)</div>
+      <div>Signature: <span class="sig-line"></span></div>
+    </div>
+    <div class="sig-row" style="margin-top: 14mm;">
+      <div>Verified by faculty guide: Mr. Suraj Sharma</div>
+      <div>Date: <span class="sig-line" style="min-width: 40mm;"></span></div>
+    </div>
+  </div>
+
+  <div class="roman-footer">iii</div>
+</div>
+
+<!-- ==================== ACKNOWLEDGEMENT (iv) ==================== -->
+<div class="front-page">
+  <h1 class="chapter-title" style="border:none; margin-bottom:4mm;">Acknowledgement</h1>
+  <p>
+    The authors sincerely thank <strong>Mr. Suraj Sharma</strong>, Assistant Professor, Department of CSA, ITM
+    University, Gwalior, for his guidance and academic supervision throughout the Database Management Systems (CSL0311)
+    Problem-Based Learning (PBL) project.
+  </p>
+  <p>
+    Developing the <em>Personal Finance &amp; Budgeting</em> relational database demonstrated why financial software
+    cannot rely on loosely structured spreadsheets or imperative balance updates. Every account transfer requires
+    atomic double-entry pairing, every budget calculation must filter out internal transfers, and every correction
+    must preserve an immutable audit trail rather than silently mutating history.
+  </p>
+  <p>
+    We also acknowledge the Department of Computer Science &amp; Applications and the School of Engineering and
+    Technology for providing the curriculum framework, schema design standards, and evaluation milestones.
+  </p>
+
+  <div class="roman-footer">iv</div>
+</div>
+
+<!-- ==================== ABSTRACT (v) ==================== -->
+<div class="front-page">
+  <h1 class="chapter-title" style="border:none; margin-bottom:4mm;">Abstract</h1>
+  <p>
+    This report presents the relational database design and SQL implementation of the <strong>Personal Finance &amp;
+    Budgeting System</strong>, developed as a Problem-Based Learning (PBL) project for Database Management Systems
+    (CSL0311). Individuals and households frequently track bank accounts, credit cards, cash wallets, budgets, savings
+    goals, and recurring bills across disconnected spreadsheets, leading to balance drift, broken transfers, and silent
+    history tampering. The proposed system replaces ad-hoc tracking with a constraint-driven MySQL 8.0 relational
+    ledger.
+  </p>
+  <p>
+    The conceptual Entity&ndash;Relationship (ER) model captures <strong>seven core entities</strong>
+    (<code>Users</code>, <code>Accounts</code>, <code>Categories</code>, <code>Transactions</code>,
+    <code>Budgets</code>, <code>Goals</code>, and <code>Recurrences</code>). The physical schema expands these into
+    <strong>eight InnoDB base tables</strong> by incorporating an <code>audit_log</code> supporting relation, enforced
+    by <strong>10 declared foreign keys</strong> and <strong>10 named CHECK constraints</strong>. Derived financial
+    metrics are never stored directly as mutable columns; instead, <strong>five SQL views</strong> compute live account
+    balances, budget utilization (excluding internal transfers), monthly cashflow, upcoming recurring bills, and
+    savings goal progress directly from posted transactions.
+  </p>
+  <p>
+    To guarantee ACID integrity and auditability, the implementation includes <strong>three stored procedures</strong>
+    (<code>sp_create_transfer</code>, <code>sp_correct_transaction</code>, and <code>sp_post_recurrence</code>) and
+    <strong>three triggers</strong> that prevent direct <code>UPDATE</code> or <code>DELETE</code> mutations on posted
+    transactions and enforce future scheduling of new recurring rules. The repository also provides <strong>five
+    incremental Database-as-Code migrations</strong> (<code>V1</code>&ndash;<code>V5</code>), a <strong>54-tuple
+    demonstration dataset</strong>, a <strong>16-query analytical SQL portfolio</strong> featuring window functions, and
+    an <strong>11-case SQL unit test harness</strong>. All structural counts and SQL artifacts reported herein
+    correspond directly to the authored database source files.
+  </p>
+  <p>
+    <strong>Keywords:</strong> DBMS, MySQL 8.0, personal finance, double-entry bookkeeping, ER modelling, BCNF,
+    triggers, stored procedures, SQL views, audit trail.
+  </p>
+
+  <div class="roman-footer">v</div>
+</div>
+
+<!-- ==================== TABLE OF CONTENTS & ABBREVIATIONS (vi) ==================== -->
+<div class="front-page">
+  <h1 class="chapter-title" style="border:none; margin-bottom:3mm;">Table of Contents</h1>
+  <table id="toc-table">
+    <thead>
+      <tr><th>Section</th><th style="width:16mm; text-align:right;">Page</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Chapter 1 &mdash; Introduction and Objectives</td><td style="text-align:right;">7</td></tr>
+      <tr><td>Chapter 2 &mdash; Literature Survey</td><td style="text-align:right;">10</td></tr>
+      <tr><td>Chapter 3 &mdash; Project Details and Database Design</td><td style="text-align:right;">12</td></tr>
+      <tr><td>3.3 Conceptual ER model (7 core entities)</td><td style="text-align:right;">12</td></tr>
+      <tr><td>3.4 Physical ER model (<code>personal_finance_db</code>)</td><td style="text-align:right;">14</td></tr>
+      <tr><td>3.6 Relationship cardinalities and participation</td><td style="text-align:right;">15</td></tr>
+      <tr><td>3.7 Detailed entity and attribute dictionary</td><td style="text-align:right;">16</td></tr>
+      <tr><td>3.8 Normalization and relational integrity</td><td style="text-align:right;">19</td></tr>
+      <tr><td>3.9 Transactions, triggers, and stored procedures</td><td style="text-align:right;">20</td></tr>
+      <tr><td>3.10 Reporting, views, and SQL portfolio</td><td style="text-align:right;">21</td></tr>
+      <tr><td>Chapter 4 &mdash; Results and Discussion</td><td style="text-align:right;">23</td></tr>
+      <tr><td>4.2 Test inventory and expected outcomes</td><td style="text-align:right;">23</td></tr>
+      <tr><td>4.5 Parallel database and performance discussion</td><td style="text-align:right;">24</td></tr>
+      <tr><td>4.7 Requirement coverage and Database DevOps</td><td style="text-align:right;">25</td></tr>
+      <tr><td>Chapter 5 &mdash; Conclusion and Future Work</td><td style="text-align:right;">26</td></tr>
+      <tr><td>References</td><td style="text-align:right;">26</td></tr>
+      <tr><td>Appendix A &mdash; Source Inventory</td><td style="text-align:right;">27</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title" style="margin-top:4mm;">Abbreviations</h2>
+  <table>
+    <thead>
+      <tr><th style="width:32mm;">Term</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>DBMS / RDBMS</td><td>Database Management System / Relational Database Management System</td></tr>
+      <tr><td>ER</td><td>Entity&ndash;Relationship</td></tr>
+      <tr><td>PK / FK / UQ</td><td>Primary Key / Foreign Key / Unique Constraint</td></tr>
+      <tr><td>CHK</td><td>CHECK Domain Constraint</td></tr>
+      <tr><td>ACID</td><td>Atomicity, Consistency, Isolation, Durability</td></tr>
+      <tr><td>DDL / DML</td><td>Data Definition Language / Data Manipulation Language</td></tr>
+      <tr><td>3NF / BCNF</td><td>Third Normal Form / Boyce&ndash;Codd Normal Form</td></tr>
+      <tr><td>PBL</td><td>Problem-Based Learning</td></tr>
+    </tbody>
+  </table>
+
+  <div class="roman-footer">vi</div>
+</div>
+
+<!-- ==================== MAIN BODY ==================== -->
+<div class="main-body">
+
+<!-- ==================== CHAPTER 1 ==================== -->
+<div class="chapter-start">
+  <h1 class="chapter-title">Chapter 1 &mdash; Introduction and Objectives</h1>
+
+  <h2 class="section-title">1.1 Project overview</h2>
+  <p>
+    Personal wealth management requires coordinated tracking of multiple financial accounts (bank, credit card, and
+    cash), income and expense categories, atomic account-to-account transfers, period-bound budgets, savings goals, and
+    recurring bills. The <strong>Personal Finance &amp; Budgeting System</strong> formalizes these workflows inside a
+    normalized MySQL 8.0 relational database (<code>personal_finance_db</code>) accompanied by incremental schema
+    migrations (<code>V1</code>&ndash;<code>V5</code>), views, triggers, stored procedures, and a SQL unit test suite.
+  </p>
+
+  <h2 class="section-title">1.2 Problem statement</h2>
+  <p>
+    Tracking personal finances across disconnected spreadsheets introduces silent calculation drift, duplicate or
+    negative entries, orphaned records, and unbalanced internal transfers where a source account is debited without a
+    matching destination credit. Furthermore, manual spreadsheets allow users to overwrite or delete historical rows
+    without leaving an audit trail. The proposed relational database eliminates these failure modes at the schema and
+    stored-program layers by enforcing ten mandatory business rules.
+  </p>
+
+  <h2 class="section-title">1.3 Objectives</h2>
+  <table>
+    <thead>
+      <tr><th style="width:42mm;">Objective</th><th>Design response in <code>personal_finance_db</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Conceptual &amp; logical modelling</td><td>Model 7 core entities (<code>Users</code>, <code>Accounts</code>, <code>Categories</code>, <code>Transactions</code>, <code>Budgets</code>, <code>Goals</code>, <code>Recurrences</code>) plus <code>Audit_Log</code>, normalized to BCNF.</td></tr>
+      <tr><td>Schema-level rule enforcement</td><td>Enforce 10 business rules using composite unique keys, 10 foreign keys, 10 named <code>CHECK</code> constraints, triggers, and stored procedures.</td></tr>
+      <tr><td>Atomic double-entry transfers</td><td>Implement <code>sp_create_transfer</code> with deterministic account locking, ACID rollback, and symmetric <code>linked_transfer_id</code> pairing.</td></tr>
+      <tr><td>Derived financial reporting</td><td>Compute account balances, budget utilization (excluding transfers), monthly cashflow, recurrences, and goal progress strictly via SQL views.</td></tr>
+      <tr><td>Immutable audit trail</td><td>Block direct <code>UPDATE</code>/<code>DELETE</code> on <code>transactions</code> via triggers; require <code>sp_correct_transaction</code> to soft-delete and log JSON snapshots in <code>audit_log</code>.</td></tr>
+      <tr><td>Database DevOps &amp; testing</td><td>Maintain versioned SQL migrations (<code>V1</code>&ndash;<code>V5</code>), 16 demonstration queries, and 11 SQL unit tests.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">1.4 Scope</h2>
+  <p>
+    As defined in the approved synopsis, the project scope covers the conceptual (ER), logical (relational schema and
+    normalization), and physical (constraints, indexes, views, triggers, stored procedures) database layers, together
+    with versioned migrations, analytical SQL queries, and SQL unit testing. Graphical front-end UI development and
+    live external banking API integrations are explicitly outside the scope of this DBMS engineering deliverable.
+  </p>
+
+  <h2 class="section-title">1.5 Stakeholders and requirements</h2>
+  <p>
+    The database schema models multi-user ownership via <code>user_id</code> foreign keys so each user&rsquo;s accounts,
+    budgets, goals, and audit actions remain cleanly isolated.
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:45mm;">Stakeholder</th><th>Responsibility / acceptance criterion</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Account owner (User)</td><td>Registers unique accounts, records categorized income/expenses, performs internal transfers, sets budgets/goals, and monitors recurring bills.</td></tr>
+      <tr><td>Financial reviewer / Auditor</td><td>Reviews historical accuracy; relies on <code>audit_log</code> JSON snapshots to trace every corrected or reversed transaction without silent tampering.</td></tr>
+      <tr><td>Database maintainer / DevOps</td><td>Applies versioned migrations (<code>V1</code>&ndash;<code>V5</code>), validates constraints using <code>tests/run_tests.sql</code>, and monitors query index plans.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">1.6 Functional requirements</h2>
+  <table>
+    <thead>
+      <tr><th style="width:18mm;">ID</th><th>Requirement</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>FR-01</td><td>Register users with unique usernames and email addresses and store password verifiers.</td></tr>
+      <tr><td>FR-02</td><td>Maintain multiple financial accounts per user (<code>Bank</code>, <code>Credit</code>, <code>Cash</code>) with unique names per user.</td></tr>
+      <tr><td>FR-03</td><td>Classify transactions and budgets under standardized <code>Income</code>, <code>Expense</code>, or <code>Transfer</code> categories.</td></tr>
+      <tr><td>FR-04</td><td>Record positive-amount ledger transactions separated by explicit <code>Debit</code> / <code>Credit</code> entry type.</td></tr>
+      <tr><td>FR-05</td><td>Execute atomic double-entry internal transfers linking debit and credit entries via <code>linked_transfer_id</code>.</td></tr>
+      <tr><td>FR-06</td><td>Derive live account balances dynamically from <code>opening_balance</code> and active posted transactions.</td></tr>
+      <tr><td>FR-07</td><td>Define non-negative category budgets over validated date ranges (<code>period_end &gt; period_start</code>).</td></tr>
+      <tr><td>FR-08</td><td>Compute budget utilization and remaining allowance while excluding internal transfers.</td></tr>
+      <tr><td>FR-09</td><td>Schedule recurring bills with frequency, active status, and future <code>next_due_date</code>, and post cycles atomically.</td></tr>
+      <tr><td>FR-10</td><td>Track savings goals with positive targets and target dates strictly after creation dates.</td></tr>
+      <tr><td>FR-11</td><td>Prohibit silent deletion or alteration of posted transactions and record corrections in <code>audit_log</code>.</td></tr>
+      <tr><td>FR-12</td><td>Support analytical reporting including running balances, month-over-month deltas, and category rankings.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">1.7 Non-functional requirements</h2>
+  <table>
+    <thead>
+      <tr><th style="width:35mm;">Quality attribute</th><th>Design expectation / implementation choice</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Integrity</td><td>Primary keys, 10 foreign keys, composite unique constraints, and 10 named <code>CHECK</code> clauses enforce structural validity.</td></tr>
+      <tr><td>Concurrency &amp; Atomicity</td><td>InnoDB transactions with deterministic row locking (<code>SELECT ... FOR UPDATE</code>) protect transfers, corrections, and recurrence posting.</td></tr>
+      <tr><td>Auditability</td><td><code>BEFORE UPDATE</code> and <code>BEFORE DELETE</code> triggers on <code>transactions</code> prevent untracked mutations; JSON before/after states are preserved.</td></tr>
+      <tr><td>Monetary Precision</td><td>All monetary attributes use exact fixed-point <code>DECIMAL(12,2)</code> rather than binary floating-point types.</td></tr>
+      <tr><td>Maintainability</td><td>Database-as-Code split across five sequential Flyway-style migrations (<code>V1</code>&ndash;<code>V5</code>).</td></tr>
+      <tr><td>Portability</td><td>Standard MySQL 8.0+ DDL/SQL scripts runnable on any disposable local or containerized MySQL 8 instance.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">1.8 Business rules</h2>
+  <p>
+    The following ten mandatory rules are taken directly from Section 4 of the project synopsis and mapped to their
+    concrete enforcement mechanisms in <code>database/personal_finance.sql</code>.
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:12mm;">Rule</th><th style="width:76mm;">Business rule statement</th><th>Database enforcement mechanism</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>R-01</td><td>Each financial account belongs to one user and has a unique identifier within that user profile.</td><td><code>accounts.user_id</code> (NOT NULL FK) and composite <code>UNIQUE KEY uq_user_account_name (user_id, account_name)</code>.</td></tr>
+      <tr><td>R-02</td><td>Every transaction must reference an account, date, amount, type, and category.</td><td><code>NOT NULL</code> constraints and FKs <code>fk_tx_account</code>, <code>fk_tx_category</code> on <code>transactions</code>.</td></tr>
+      <tr><td>R-03</td><td>Transaction amount must be positive; debit or credit direction is represented separately.</td><td><code>CONSTRAINT chk_tx_amount_pos CHECK (amount &gt; 0)</code> and <code>entry_type ENUM('Debit', 'Credit') NOT NULL</code>.</td></tr>
+      <tr><td>R-04</td><td>Transfers must create balanced linked entries in both source and destination accounts.</td><td><code>sp_create_transfer</code> ACID procedure + self-referencing <code>linked_transfer_id</code> (FK + <code>UNIQUE</code>).</td></tr>
+      <tr><td>R-05</td><td>Account balance must be derived from opening balance and posted transactions.</td><td><code>view_account_balances</code> aggregating active (<code>is_deleted = 0</code>) credits and debits.</td></tr>
+      <tr><td>R-06</td><td>Budget amounts must be non-negative and defined for a category and time period.</td><td><code>chk_budget_target_nonneg CHECK (target_amount &gt;= 0)</code> and <code>chk_budget_period CHECK (period_end &gt; period_start)</code>.</td></tr>
+      <tr><td>R-07</td><td>Budget usage must be calculated from qualifying posted transactions excluding transfers.</td><td><code>view_budget_utilization</code> filtering <code>is_deleted = 0</code>, <code>linked_transfer_id IS NULL</code>, and <code>category_type &lt;&gt; 'Transfer'</code>.</td></tr>
+      <tr><td>R-08</td><td>Recurring bills must define frequency, next due date, amount/rule, and active status.</td><td><code>recurrences</code> table + <code>chk_rec_amount_pos</code> + <code>trg_recurrences_before_insert</code> (MySQL 8.0-safe future date check).</td></tr>
+      <tr><td>R-09</td><td>A savings goal must have a positive target amount and target date after creation date.</td><td><code>chk_goal_target_pos CHECK (target_amount &gt; 0)</code> and <code>chk_goal_dates CHECK (target_date &gt; created_date)</code>.</td></tr>
+      <tr><td>R-10</td><td>Deleted or corrected transactions must retain reversal/audit info rather than silent history edits.</td><td><code>trg_transactions_before_delete</code>, <code>trg_transactions_before_update</code>, <code>sp_correct_transaction</code>, and <code>audit_log</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== CHAPTER 2 ==================== -->
+<div class="chapter-start">
+  <h1 class="chapter-title">Chapter 2 &mdash; Literature Survey</h1>
+
+  <h2 class="section-title">2.1 Relational database foundations</h2>
+  <p>
+    Classical relational theory models real-world entities as relations composed of tuples and atomic attributes.
+    Entity integrity guarantees that every row is uniquely identifiable by a primary key, while referential integrity
+    ensures child records cannot point to non-existent parent entities. In financial ledgers, separating static
+    account metadata from immutable transaction logs prevents update anomalies and ensures that aggregate balances can
+    always be reconstructed mathematically from source entries.
+  </p>
+
+  <h2 class="section-title">2.2 DBMS platform comparison</h2>
+  <p>
+    Section 6.7 of the synopsis proposed either MySQL 8 or PostgreSQL 15. Both platforms support ACID transactions,
+    window functions, and SQL views; MySQL 8.0 (InnoDB) was selected for the concrete implementation artifacts in this
+    project.
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:32mm;">Criterion</th><th>MySQL 8.0 (Selected)</th><th>PostgreSQL 15</th><th>SQLite 3</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Deployment model</td><td>Client/server (InnoDB engine)</td><td>Client/server (MVCC)</td><td>Embedded single file</td></tr>
+      <tr><td>Row-level concurrency</td><td>InnoDB row locks &amp; <code>FOR UPDATE</code></td><td>MVCC with row locks</td><td>Single writer lock per file</td></tr>
+      <tr><td>Stored procedures &amp; triggers</td><td>Full procedural SQL &amp; triggers</td><td>PL/pgSQL functions &amp; triggers</td><td>Triggers only (no stored procedures)</td></tr>
+      <tr><td>CHECK constraint support</td><td>Enforced since MySQL 8.0.16; disallows non-deterministic <code>CURRENT_DATE</code></td><td>Full CHECK support</td><td>Enforced inline CHECK</td></tr>
+      <tr><td>Fit for archive</td><td>Native target for <code>personal_finance.sql</code> &amp; migrations</td><td>Requires procedural syntax porting</td><td>Cannot execute <code>sp_create_transfer</code> or <code>sp_correct_transaction</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">2.3 Normalization and functional dependencies</h2>
+  <p>
+    First Normal Form (1NF) enforces atomic column values and eliminates repeating groups. Second Normal Form (2NF)
+    removes partial dependencies on composite candidate keys, while Third Normal Form (3NF) eliminates transitive
+    dependencies among non-key attributes. Boyce&ndash;Codd Normal Form (BCNF) strengthens 3NF by requiring every
+    determinant of a non-trivial functional dependency to be a superkey. Chapter 3 demonstrates how applying these forms
+    keeps account attributes out of transaction rows and prevents category metadata from repeating inside budget tables.
+  </p>
+
+  <h2 class="section-title">2.4 ACID, double-entry bookkeeping, and auditability</h2>
+  <p>
+    Financial ledgers rely on Atomicity (both sides of a transfer commit or neither does), Consistency (positive
+    amounts, valid categories, and balanced pairs), Isolation (serializing concurrent account mutations via row locks),
+    and Durability (InnoDB redo logging). Unlike casual CRUD applications that overwrite rows in place, auditable
+    financial databases treat posted transactions as append-only facts: errors are handled via soft-deletion or
+    offsetting entries accompanied by structured audit logs.
+  </p>
+
+  <h2 class="section-title">2.5 Review of existing platforms and research gaps</h2>
+  <p>
+    Commercial envelope-budgeting systems (such as YNAB and Mint) demonstrate strict category depletion, while
+    open-source ledgers (such as Firefly III) enforce double-entry bookkeeping across source and destination accounts.
+    Reviewing student-level finance schemas in public repositories revealed four recurring research gaps addressed by
+    this project:
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:45mm;">Identified gap</th><th>How this design resolves the gap</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lack of integrated constraint model</td><td>Combines foreign keys, <code>CHECK (amount &gt; 0)</code>, <code>ENUM</code> direction flags, and unique keys in one unified DDL.</td></tr>
+      <tr><td>Weak treatment of internal transfers</td><td><code>sp_create_transfer</code> pairs debit and credit entries via self-referencing <code>linked_transfer_id</code> inside a single transaction.</td></tr>
+      <tr><td>Mutable balances stored as primary data</td><td><code>accounts</code> stores only <code>opening_balance</code>; live balances are derived dynamically in <code>view_account_balances</code>.</td></tr>
+      <tr><td>Silent hard deletes without audit trail</td><td>Triggers block raw <code>DELETE</code>/<code>UPDATE</code> on <code>transactions</code>; <code>sp_correct_transaction</code> writes JSON diffs to <code>audit_log</code>.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ==================== CHAPTER 3 ==================== -->
+<div class="chapter-start">
+  <h1 class="chapter-title">Chapter 3 &mdash; Project Details and Database Design</h1>
+
+  <h2 class="section-title">3.1 System architecture and Database-as-Code pipeline</h2>
+  <p>
+    Because the project focuses strictly on the data-management and business-rule-enforcement backend, the system is
+    structured into modular database layers managed as versioned SQL code.
+  </p>
+  <table>
+    <thead>
+      <tr><th style="width:38mm;">Layer</th><th>Implemented components in repository</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Storage &amp; Engine</td><td>MySQL 8.0+ InnoDB (<code>personal_finance_db</code>), <code>utf8mb4_unicode_ci</code>, <code>DECIMAL(12,2)</code> monetary precision.</td></tr>
+      <tr><td>Schema &amp; Constraints</td><td>8 physical base tables, 10 declared foreign keys, 6 unique indexes, 10 named <code>CHECK</code> constraints.</td></tr>
+      <tr><td>Business Logic &amp; Audit</td><td>3 stored procedures (<code>sp_create_transfer</code>, <code>sp_correct_transaction</code>, <code>sp_post_recurrence</code>) and 3 triggers.</td></tr>
+      <tr><td>Derived &amp; Analytical Layer</td><td>5 SQL views and 16 labelled reporting/window-function queries (<code>database/demo_queries.sql</code>).</td></tr>
+      <tr><td>Database DevOps &amp; QA</td><td>5 incremental migrations (<code>V1</code>&ndash;<code>V5</code>), 54-tuple seed script, and 11-case unit test harness (<code>tests/run_tests.sql</code>).</td></tr>
+      <tr><td>Application &amp; Portal</td><td>Node.js / Express REST API (<code>backend/server.js</code>, <code>mysql2</code> pool) and interactive HTML/CSS/JS web dashboard (<code>frontend/index.html</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3.2 Database inventory</h2>
+  <table>
+    <thead>
+      <tr><th style="width:65mm;">Database object category</th><th style="width:25mm;">Count</th><th>Primary source location</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Conceptual entities</td><td>7</td><td>Synopsis Section 6.2 &amp; Figure 3.1</td></tr>
+      <tr><td>Physical base tables (including <code>audit_log</code>)</td><td>8</td><td><code>database/personal_finance.sql</code> / <code>V1__core_tables.sql</code></td></tr>
+      <tr><td>Declared foreign keys</td><td>10</td><td><code>database/personal_finance.sql</code> / <code>V2__constraints_and_fk.sql</code></td></tr>
+      <tr><td>Named <code>CHECK</code> constraints</td><td>10</td><td><code>database/personal_finance.sql</code> / <code>V2__constraints_and_fk.sql</code></td></tr>
+      <tr><td>SQL Views</td><td>5</td><td><code>database/personal_finance.sql</code> / <code>V3__views.sql</code></td></tr>
+      <tr><td>Triggers</td><td>3</td><td><code>database/personal_finance.sql</code> / <code>V4__triggers_and_procedures.sql</code></td></tr>
+      <tr><td>Stored Procedures</td><td>3</td><td><code>database/personal_finance.sql</code> / <code>V4__triggers_and_procedures.sql</code></td></tr>
+      <tr><td>Secondary workload indexes</td><td>7</td><td><code>database/personal_finance.sql</code> / <code>V5__indexes.sql</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3.3 Conceptual ER model (7 core entities)</h2>
+  <p>
+    Figure 3.1 presents the conceptual Entity&ndash;Relationship diagram in Chen notation for the seven core domain
+    entities specified in the synopsis. Rectangles denote entities, ovals denote attributes (with underlined primary
+    keys), and diamonds denote relationships including the recursive <code>Transfer</code> association on
+    <code>Transactions</code>.
+  </p>
+  <div class="figure-box">
+    <img src="fig_3_1_chen_er.svg" alt="Conceptual Chen ER Diagram for Personal Finance and Budgeting">
+    <div class="figure-caption">Figure 3.1 &mdash; Conceptual ER model of Personal Finance &amp; Budgeting (7 core entities; Chen notation)</div>
+  </div>
+
+  <h3 class="subsection-title">3.3.1 Seven conceptual entities and their purpose</h3>
+  <table>
+    <thead>
+      <tr><th style="width:36mm;">Conceptual entity</th><th>Purpose and key attributes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1. Users</td><td>Stores user profile and authentication identity (<code>UserID</code>, <code>Username</code>, <code>Email</code>, <code>PasswordHash</code>, currency, status).</td></tr>
+      <tr><td>2. Accounts</td><td>Represents individual funding sources (<code>AccountID</code>, <code>AccountName</code>, <code>AccountType</code>: Bank/Credit/Cash, <code>OpeningBalance</code>).</td></tr>
+      <tr><td>3. Categories</td><td>Classifies financial activity (<code>CategoryID</code>, <code>CategoryName</code>, <code>CategoryType</code>: Income/Expense/Transfer).</td></tr>
+      <tr><td>4. Transactions</td><td>Atomic ledger entries (<code>TransactionID</code>, <code>Amount</code>, <code>EntryType</code>: Debit/Credit, <code>Date</code>, <code>Description</code>, self-linked transfer).</td></tr>
+      <tr><td>5. Budgets</td><td>Defines spending targets per category and date range (<code>BudgetID</code>, <code>PeriodStart</code>, <code>PeriodEnd</code>, <code>TargetAmount</code>).</td></tr>
+      <tr><td>6. Goals</td><td>Tracks long-term savings milestones (<code>GoalID</code>, <code>GoalName</code>, <code>TargetAmount</code>, <code>TargetDate</code>, <code>CreatedDate</code>).</td></tr>
+      <tr><td>7. Recurrences</td><td>Schedules repeating bills or credits (<code>RecurrenceID</code>, <code>Amount</code>, <code>Frequency</code>, <code>NextDueDate</code>, <code>IsActive</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection-title">3.3.2 Mapping to supporting relations</h3>
+  <p>
+    The seven conceptual entities map directly to the tables <code>users</code>, <code>accounts</code>,
+    <code>categories</code>, <code>transactions</code>, <code>budgets</code>, <code>goals</code>, and
+    <code>recurrences</code>. To satisfy Business Rule 10 (immutable history and formal correction tracking), the
+    physical schema adds one supporting relation: <code>audit_log</code>, which stores JSON snapshots of original and
+    corrected rows alongside the user identity and mandatory reason.
+  </p>
+
+  <h3 class="subsection-title">3.3.3 Cardinality and participation of the conceptual model</h3>
+  <table>
+    <thead>
+      <tr><th style="width:52mm;">Relationship</th><th style="width:24mm;">Cardinality</th><th>Participation and relational implementation</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Users &mdash; Owns &mdash; Accounts</td><td>1 : N</td><td>A user may own zero or more accounts; each account belongs to exactly one user (<code>accounts.user_id</code>).</td></tr>
+      <tr><td>Users &mdash; Sets &mdash; Budgets</td><td>1 : N</td><td>A user may define zero or more category budgets; each budget belongs to one user (<code>budgets.user_id</code>).</td></tr>
+      <tr><td>Users &mdash; Tracks &mdash; Goals</td><td>1 : N</td><td>A user may track zero or more savings goals; each goal belongs to one user (<code>goals.user_id</code>).</td></tr>
+      <tr><td>Accounts &mdash; Posts &mdash; Transactions</td><td>1 : N</td><td>An account may hold zero or more transactions; each transaction posts to one account (<code>transactions.account_id</code>).</td></tr>
+      <tr><td>Categories &mdash; Classifies &mdash; Transactions</td><td>1 : N</td><td>A category classifies many transactions; each transaction references one category (<code>transactions.category_id</code>).</td></tr>
+      <tr><td>Transactions &mdash; Transfer &mdash; Transactions</td><td>0..1 : 0..1</td><td>Optional symmetric self-relationship pairing a debit leg and credit leg via unique <code>linked_transfer_id</code>.</td></tr>
+      <tr><td>Categories &mdash; Scoped By &mdash; Budgets</td><td>1 : N</td><td>A category may appear in many period budgets; each budget targets one category (<code>budgets.category_id</code>).</td></tr>
+      <tr><td>Accounts &mdash; Schedules &mdash; Recurrences</td><td>1 : N</td><td>An account may have many recurring schedules; each recurrence targets one account (<code>recurrences.account_id</code>).</td></tr>
+      <tr><td>Categories &mdash; Categorizes &mdash; Recurrences</td><td>1 : N</td><td>A category may classify many recurring schedules; each recurrence uses one category (<code>recurrences.category_id</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3.4 Physical ER model (<code>personal_finance_db</code>)</h2>
+  <p>
+    Figure 3.2 depicts the implemented eight-table physical schema, including surrogate primary keys, foreign key
+    references, unique constraints, domain checks, and exact multiplicity markers.
+  </p>
+  <div class="figure-box">
+    <img src="fig_3_2_physical_er.svg" alt="Physical ER Diagram for personal_finance_db">
+    <div class="figure-caption">Figure 3.2 &mdash; Physical ER model for <code>personal_finance_db</code> (8 base tables)</div>
+  </div>
+
+  <h2 class="section-title">3.5 ER mapping rules</h2>
+  <table>
+    <thead>
+      <tr><th style="width:45mm;">ER modelling concept</th><th>Relational implementation in <code>personal_finance_db</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Strong entity</td><td>Independent primary key; e.g., <code>users</code>, <code>categories</code>.</td></tr>
+      <tr><td>Dependent / weak-context entity</td><td>References required owning parent; e.g., <code>accounts.user_id</code>, <code>budgets.user_id</code>, <code>goals.user_id</code>.</td></tr>
+      <tr><td>One-to-many (1:N)</td><td>Foreign key placed on the many side; e.g., <code>transactions.account_id</code>.</td></tr>
+      <tr><td>Unary optional one-to-one (0..1:0..1)</td><td>Nullable unique self-referencing FK: <code>transactions.linked_transfer_id</code>.</td></tr>
+      <tr><td>Historical / audit relation</td><td>Append-only <code>audit_log</code> with nullable <code>changed_by_user_id</code> (<code>ON DELETE SET NULL</code>).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3.6 Relationship cardinalities and participation</h2>
+  <p>
+    The table below enumerates all 10 physical foreign keys declared in <code>V2__constraints_and_fk.sql</code> and
+    <code>database/personal_finance.sql</code>, along with their referential integrity actions.
+  </p>
+  <table>
+    <thead>
+      <tr><th>Parent &rarr; child</th><th>FK column</th><th>Per child</th><th>Per parent</th><th>ON DELETE</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>users</code> &rarr; <code>accounts</code></td><td><code>user_id</code></td><td>1</td><td>0..N</td><td>RESTRICT</td></tr>
+      <tr><td><code>accounts</code> &rarr; <code>transactions</code></td><td><code>account_id</code></td><td>1</td><td>0..N</td><td>RESTRICT</td></tr>
+      <tr><td><code>categories</code> &rarr; <code>transactions</code></td><td><code>category_id</code></td><td>1</td><td>0..N</td><td>RESTRICT</td></tr>
+      <tr><td><code>transactions</code> &rarr; <code>transactions</code></td><td><code>linked_transfer_id</code></td><td>0..1</td><td>0..1</td><td>RESTRICT</td></tr>
+      <tr><td><code>users</code> &rarr; <code>budgets</code></td><td><code>user_id</code></td><td>1</td><td>0..N</td><td>CASCADE</td></tr>
+      <tr><td><code>categories</code> &rarr; <code>budgets</code></td><td><code>category_id</code></td><td>1</td><td>0..N</td><td>RESTRICT</td></tr>
+      <tr><td><code>users</code> &rarr; <code>goals</code></td><td><code>user_id</code></td><td>1</td><td>0..N</td><td>CASCADE</td></tr>
+      <tr><td><code>accounts</code> &rarr; <code>recurrences</code></td><td><code>account_id</code></td><td>1</td><td>0..N</td><td>RESTRICT</td></tr>
+      <tr><td><code>categories</code> &rarr; <code>recurrences</code></td><td><code>category_id</code></td><td>1</td><td>0..N</td><td>RESTRICT</td></tr>
+      <tr><td><code>users</code> &rarr; <code>audit_log</code></td><td><code>changed_by_user_id</code></td><td>0..1</td><td>0..N</td><td>SET NULL</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Notice that financial parent tables (<code>users</code> &rarr; <code>accounts</code>, <code>accounts</code> &rarr;
+    <code>transactions</code>, <code>categories</code> &rarr; <code>transactions</code>) use <code>ON DELETE
+    RESTRICT</code> so historical financial records cannot be accidentally wiped through cascading parent deletes.
+  </p>
+
+  <h2 class="section-title">3.7 Detailed entity and attribute dictionary</h2>
+  <p>
+    Every column, data type, nullability constraint, key role, and domain check below reflects the exact DDL in
+    <code>database/personal_finance.sql</code>.
+  </p>
+
+  <h3 class="subsection-title">users</h3>
+  <p>Stores user authentication and currency preferences; isolates financial ownership across multiple profiles.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>user_id</code></td><td>INT</td><td>PK, Required, Auto ID</td><td>Unique surrogate user identifier.</td></tr>
+      <tr><td><code>username</code></td><td>VARCHAR(50)</td><td>UQ, Required</td><td>Unique login handle.</td></tr>
+      <tr><td><code>email</code></td><td>VARCHAR(120)</td><td>UQ, Required</td><td>Unique user email address.</td></tr>
+      <tr><td><code>password_hash</code></td><td>VARCHAR(255)</td><td>Required</td><td>Hashed password verifier (never plaintext).</td></tr>
+      <tr><td><code>full_name</code></td><td>VARCHAR(100)</td><td>Required</td><td>Display name of the account owner.</td></tr>
+      <tr><td><code>currency_code</code></td><td>CHAR(3)</td><td>Required (Default &lsquo;INR&rsquo;)</td><td>ISO 4217 currency code for reporting.</td></tr>
+      <tr><td><code>status</code></td><td>ENUM</td><td>Required</td><td>Account profile state: <code>Active</code>, <code>Inactive</code>.</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Record creation timestamp.</td></tr>
+      <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Most recent profile update timestamp.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection-title">accounts</h3>
+  <p>Represents individual financial instruments owned by a user; stores only opening balance, never mutable current balance.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>account_id</code></td><td>INT</td><td>PK, Required, Auto ID</td><td>Unique financial account identifier.</td></tr>
+      <tr><td><code>user_id</code></td><td>INT</td><td>FK, Required</td><td>Owning user (<code>users.user_id</code>).</td></tr>
+      <tr><td><code>account_name</code></td><td>VARCHAR(80)</td><td>Required, Composite UQ*</td><td>Descriptive name; unique per user (Rule 1).</td></tr>
+      <tr><td><code>account_type</code></td><td>ENUM</td><td>Required</td><td>Classification: <code>Bank</code>, <code>Credit</code>, <code>Cash</code>.</td></tr>
+      <tr><td><code>opening_balance</code></td><td>DECIMAL(12,2)</td><td>Required (Default 0.00)</td><td>Baseline balance prior to recorded ledger entries.</td></tr>
+      <tr><td><code>is_active</code></td><td>TINYINT(1)</td><td>Required, CHECK*</td><td>Active flag (1 = active, 0 = archived).</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Record creation timestamp.</td></tr>
+      <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Most recent modification timestamp.</td></tr>
+    </tbody>
+  </table>
+  <div class="note-small">Composite unique key: <code>(user_id, account_name)</code>. Declared CHECK: <code>is_active IN (0, 1)</code>.</div>
+
+  <h3 class="subsection-title">categories</h3>
+  <p>Standardizes income, expense, and internal transfer classification across transactions, budgets, and recurrences.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>category_id</code></td><td>INT</td><td>PK, Required, Auto ID</td><td>Unique category identifier.</td></tr>
+      <tr><td><code>category_name</code></td><td>VARCHAR(60)</td><td>Required, Composite UQ*</td><td>Category label (e.g., Groceries, Monthly Salary).</td></tr>
+      <tr><td><code>category_type</code></td><td>ENUM</td><td>Required, Composite UQ*</td><td>Domain class: <code>Income</code>, <code>Expense</code>, <code>Transfer</code>.</td></tr>
+      <tr><td><code>description</code></td><td>VARCHAR(255)</td><td>Nullable</td><td>Optional category usage guidance.</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Record creation timestamp.</td></tr>
+    </tbody>
+  </table>
+  <div class="note-small">Composite unique key: <code>(category_name, category_type)</code>.</div>
+
+  <h3 class="subsection-title">transactions</h3>
+  <p>Immutable-by-default atomic ledger. Enforces positive amounts, separated debit/credit direction, transfer pairing, and soft-delete flags.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>transaction_id</code></td><td>BIGINT</td><td>PK, Required, Auto ID</td><td>Unique ledger entry identifier.</td></tr>
+      <tr><td><code>account_id</code></td><td>INT</td><td>FK, Required</td><td>Affected financial account (<code>accounts.account_id</code>).</td></tr>
+      <tr><td><code>category_id</code></td><td>INT</td><td>FK, Required</td><td>Assigned category (<code>categories.category_id</code>).</td></tr>
+      <tr><td><code>amount</code></td><td>DECIMAL(12,2)</td><td>Required, CHECK*</td><td>Strictly positive transaction magnitude (Rule 3).</td></tr>
+      <tr><td><code>entry_type</code></td><td>ENUM</td><td>Required</td><td>Accounting direction: <code>Debit</code> or <code>Credit</code> (Rule 3).</td></tr>
+      <tr><td><code>transaction_date</code></td><td>DATE</td><td>Required</td><td>Effective ledger date of the entry (Rule 2).</td></tr>
+      <tr><td><code>description</code></td><td>VARCHAR(255)</td><td>Nullable</td><td>Optional merchant or memo note.</td></tr>
+      <tr><td><code>linked_transfer_id</code></td><td>BIGINT</td><td>FK, UQ, Nullable</td><td>Counterpart transaction ID for internal transfers (Rule 4).</td></tr>
+      <tr><td><code>is_deleted</code></td><td>TINYINT(1)</td><td>Required, CHECK*</td><td>Soft-delete marker set only by <code>sp_correct_transaction</code> (Rule 10).</td></tr>
+      <tr><td><code>deleted_at</code></td><td>DATETIME</td><td>Nullable</td><td>Timestamp when superseded/soft-deleted.</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Creation timestamp.</td></tr>
+      <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Last system-authorized update timestamp.</td></tr>
+    </tbody>
+  </table>
+  <div class="note-small">Declared CHECKs: <code>amount &gt; 0</code>; <code>is_deleted IN (0, 1)</code>.</div>
+
+  <h3 class="subsection-title">budgets</h3>
+  <p>Defines non-negative category spending limits over a validated temporal window per user.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>budget_id</code></td><td>INT</td><td>PK, Required, Auto ID</td><td>Unique budget definition identifier.</td></tr>
+      <tr><td><code>user_id</code></td><td>INT</td><td>FK, Required</td><td>Owning user (<code>users.user_id</code>).</td></tr>
+      <tr><td><code>category_id</code></td><td>INT</td><td>FK, Required</td><td>Target spending category (<code>categories.category_id</code>).</td></tr>
+      <tr><td><code>period_start</code></td><td>DATE</td><td>Required, Composite UQ*</td><td>Start date of the budget cycle.</td></tr>
+      <tr><td><code>period_end</code></td><td>DATE</td><td>Required, CHECK*, UQ*</td><td>End date of the budget cycle; strictly after <code>period_start</code>.</td></tr>
+      <tr><td><code>target_amount</code></td><td>DECIMAL(12,2)</td><td>Required, CHECK*</td><td>Non-negative spending cap (Rule 6).</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Creation timestamp.</td></tr>
+      <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Last modification timestamp.</td></tr>
+    </tbody>
+  </table>
+  <div class="note-small">Composite unique key: <code>(user_id, category_id, period_start, period_end)</code>. Declared CHECKs: <code>target_amount &gt;= 0</code>; <code>period_end &gt; period_start</code>.</div>
+
+  <h3 class="subsection-title">goals</h3>
+  <p>Tracks user-defined savings targets with enforced positive target amounts and forward target dates.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>goal_id</code></td><td>INT</td><td>PK, Required, Auto ID</td><td>Unique savings goal identifier.</td></tr>
+      <tr><td><code>user_id</code></td><td>INT</td><td>FK, Required</td><td>Owning user (<code>users.user_id</code>).</td></tr>
+      <tr><td><code>goal_name</code></td><td>VARCHAR(100)</td><td>Required</td><td>Descriptive savings milestone title.</td></tr>
+      <tr><td><code>target_amount</code></td><td>DECIMAL(12,2)</td><td>Required, CHECK*</td><td>Positive savings target (Rule 9).</td></tr>
+      <tr><td><code>current_saved</code></td><td>DECIMAL(12,2)</td><td>Required, CHECK*</td><td>Non-negative allocated progress amount.</td></tr>
+      <tr><td><code>created_date</code></td><td>DATE</td><td>Required</td><td>Date the goal was initiated.</td></tr>
+      <tr><td><code>target_date</code></td><td>DATE</td><td>Required, CHECK*</td><td>Completion deadline strictly after <code>created_date</code>.</td></tr>
+      <tr><td><code>status</code></td><td>ENUM</td><td>Required</td><td>Goal state: <code>Active</code>, <code>Achieved</code>, <code>Cancelled</code>.</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Creation timestamp.</td></tr>
+    </tbody>
+  </table>
+  <div class="note-small">Declared CHECKs: <code>target_amount &gt; 0</code>; <code>current_saved &gt;= 0</code>; <code>target_date &gt; created_date</code>.</div>
+
+  <h3 class="subsection-title">recurrences</h3>
+  <p>Schedules repeating bills or deposits and tracks active status and next execution date.</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>recurrence_id</code></td><td>INT</td><td>PK, Required, Auto ID</td><td>Unique recurring schedule identifier.</td></tr>
+      <tr><td><code>account_id</code></td><td>INT</td><td>FK, Required</td><td>Target financial account (<code>accounts.account_id</code>).</td></tr>
+      <tr><td><code>category_id</code></td><td>INT</td><td>FK, Required</td><td>Assigned category (<code>categories.category_id</code>).</td></tr>
+      <tr><td><code>title</code></td><td>VARCHAR(100)</td><td>Required</td><td>Bill or subscription label.</td></tr>
+      <tr><td><code>amount</code></td><td>DECIMAL(12,2)</td><td>Required, CHECK*</td><td>Positive recurring amount.</td></tr>
+      <tr><td><code>entry_type</code></td><td>ENUM</td><td>Required</td><td><code>Debit</code> or <code>Credit</code>.</td></tr>
+      <tr><td><code>frequency</code></td><td>ENUM</td><td>Required</td><td>Schedule cadence: <code>Weekly</code>, <code>Monthly</code>, <code>Quarterly</code>, <code>Yearly</code>.</td></tr>
+      <tr><td><code>next_due_date</code></td><td>DATE</td><td>Required</td><td>Next scheduled date; future check enforced by <code>trg_recurrences_before_insert</code>.</td></tr>
+      <tr><td><code>is_active</code></td><td>TINYINT(1)</td><td>Required, CHECK*</td><td>Active toggle (1 = active, 0 = paused).</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Creation timestamp.</td></tr>
+    </tbody>
+  </table>
+  <div class="note-small">Declared CHECKs: <code>amount &gt; 0</code>; <code>is_active IN (0, 1)</code>.</div>
+
+  <h3 class="subsection-title">audit_log</h3>
+  <p>Append-only audit trail preserving structured JSON snapshots before and after transaction corrections (Rule 10).</p>
+  <table>
+    <thead><tr><th>Attribute</th><th>Data type</th><th>Key / nullability</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>audit_id</code></td><td>BIGINT</td><td>PK, Required, Auto ID</td><td>Unique audit event identifier.</td></tr>
+      <tr><td><code>table_name</code></td><td>VARCHAR(64)</td><td>Required</td><td>Audited relation name (e.g., <code>transactions</code>).</td></tr>
+      <tr><td><code>record_id</code></td><td>BIGINT</td><td>Required</td><td>Primary key of the audited target row.</td></tr>
+      <tr><td><code>action_type</code></td><td>ENUM</td><td>Required</td><td><code>INSERT</code>, <code>CORRECT</code>, <code>SOFT_DELETE</code>, <code>REVERSE</code>.</td></tr>
+      <tr><td><code>old_values</code></td><td>JSON</td><td>Nullable</td><td>Pre-correction row attributes in JSON format.</td></tr>
+      <tr><td><code>new_values</code></td><td>JSON</td><td>Nullable</td><td>Post-correction replacement attributes in JSON format.</td></tr>
+      <tr><td><code>reason</code></td><td>VARCHAR(255)</td><td>Required</td><td>Mandatory human explanation for the change.</td></tr>
+      <tr><td><code>changed_by_user_id</code></td><td>INT</td><td>FK, Nullable</td><td>User who authorized the correction (<code>users.user_id</code>).</td></tr>
+      <tr><td><code>changed_at</code></td><td>TIMESTAMP</td><td>Required</td><td>Immutable audit timestamp.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3.8 Normalization and relational integrity</h2>
+
+  <h3 class="subsection-title">3.8.1 Account and transaction ledger</h3>
+  <p>
+    Consider an unnormalized flat ledger sheet: <code>LEDGER(user_id, username, email, account_id, account_name,
+    account_type, {transaction_id, category_name, category_type, amount, entry_type, transaction_date})</code>.
+  </p>
+  <table>
+    <thead><tr><th style="width:28mm;">Stage</th><th>Transformation and functional dependency resolution</th></tr></thead>
+    <tbody>
+      <tr><td>UNF</td><td>Each account row embeds a repeating group of transactions alongside user profile details.</td></tr>
+      <tr><td>1NF</td><td>Flatten repeating transactions to one atomic row per <code>transaction_id</code>.</td></tr>
+      <tr><td>2NF</td><td>If a composite key <code>(account_id, transaction_id)</code> were used, <code>account_name</code> and <code>user_id</code> depend only on <code>account_id</code>; decompose into <code>accounts</code> and <code>transactions</code>.</td></tr>
+      <tr><td>3NF</td><td>Remove transitive dependencies: <code>user_id &rarr; (username, email)</code> moves to <code>users</code>; <code>category_id &rarr; (category_name, category_type)</code> moves to <code>categories</code>.</td></tr>
+      <tr><td>BCNF evaluation</td><td>Every determinant across <code>users</code>, <code>accounts</code>, <code>categories</code>, and <code>transactions</code> (including alternate keys <code>username</code>, <code>email</code>, and <code>(user_id, account_name)</code>) is a candidate superkey.</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection-title">3.8.2 Category, budget, and derived utilization</h3>
+  <p>
+    Storing <code>spent_amount</code> inside <code>budgets</code> or <code>current_balance</code> inside
+    <code>accounts</code> introduces a derived transitive dependency on the <code>transactions</code> table: whenever a
+    new transaction or correction occurs, stored aggregates risk becoming stale. By omitting mutable aggregate columns
+    and computing them dynamically in <code>view_account_balances</code> and <code>view_budget_utilization</code>, the
+    base tables remain strictly in BCNF without update anomalies.
+  </p>
+
+  <h2 class="section-title">3.9 Transactions, triggers, and stored procedures</h2>
+
+  <h3 class="subsection-title">3.9.1 Double-entry transfer procedure (<code>sp_create_transfer</code>)</h3>
+  <p>
+    <code>sp_create_transfer</code> validates strictly positive amounts, distinct source and destination accounts, a valid
+    <code>Transfer</code> category, and matching user ownership. Inside a <code>START TRANSACTION</code> block, it locks
+    both account rows in ascending primary-key order (<code>LEAST(from, to)</code> then <code>GREATEST(from, to)</code>)
+    using <code>SELECT ... FOR UPDATE</code> to prevent cyclic deadlocks under concurrent transfers. It inserts the
+    <code>Debit</code> row, inserts the <code>Credit</code> row referencing the debit ID, sets the session guard
+    <code>@allow_tx_system_mutation = 1</code> to link the debit row&rsquo;s <code>linked_transfer_id</code> back to the
+    credit row, resets the guard, and commits. Any SQL exception triggers an immediate <code>ROLLBACK</code>.
+  </p>
+
+  <h3 class="subsection-title">3.9.2 Correction and immutable audit workflow (<code>sp_correct_transaction</code> &amp; triggers)</h3>
+  <p>
+    To enforce Business Rule 10, two triggers guard the <code>transactions</code> table:
+    <code>trg_transactions_before_delete</code> unconditionally raises <code>SQLSTATE '45000'</code> on any raw
+    <code>DELETE</code>, while <code>trg_transactions_before_update</code> raises <code>SQLSTATE '45000'</code> unless
+    <code>@allow_tx_system_mutation = 1</code> is temporarily enabled inside an audited stored procedure. When an error
+    must be fixed, <code>sp_correct_transaction</code> locks the target row, verifies it is not already soft-deleted or
+    part of a linked transfer, marks <code>is_deleted = 1</code> with <code>deleted_at = NOW()</code>, inserts the
+    corrected replacement transaction, and records full <code>old_values</code> and <code>new_values</code> JSON
+    objects plus the mandatory <code>reason</code> into <code>audit_log</code>.
+  </p>
+
+  <h3 class="subsection-title">3.9.3 MySQL 8.0 temporal CHECK caveat (<code>trg_recurrences_before_insert</code>)</h3>
+  <p>
+    Although the synopsis conceptualized <code>CHECK (NextDueDate &gt; CURRENT_DATE)</code>, MySQL 8.0.16+ prohibits
+    non-deterministic functions such as <code>CURRENT_DATE</code> inside table <code>CHECK</code> clauses (Error
+    3814). Accordingly, the implementation enforces Rule 8 via <code>trg_recurrences_before_insert</code>
+    (<code>BEFORE INSERT</code>), preserving strict schema-level enforcement without violating MySQL syntax rules.
+  </p>
+
+  <h3 class="subsection-title">3.9.4 ACID evidence summary</h3>
+  <table>
+    <thead><tr><th style="width:32mm;">ACID property</th><th>Evidence in <code>personal_finance.sql</code></th></tr></thead>
+    <tbody>
+      <tr><td>Atomicity</td><td><code>START TRANSACTION</code>, <code>COMMIT</code>, and <code>EXIT HANDLER FOR SQLEXCEPTION ROLLBACK</code> in all 3 procedures.</td></tr>
+      <tr><td>Consistency</td><td>10 FKs, 10 named <code>CHECK</code>s, unique keys, and procedure guards enforce all 10 business rules.</td></tr>
+      <tr><td>Isolation</td><td>Deterministic ascending-ID <code>SELECT ... FOR UPDATE</code> locks prevent race conditions and deadlocks.</td></tr>
+      <tr><td>Durability</td><td>All 8 base tables explicitly specify <code>ENGINE=InnoDB</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3.10 Reporting, views, and SQL portfolio</h2>
+  <table>
+    <thead><tr><th style="width:54mm;">Implemented view</th><th>Analytical / operational purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>view_account_balances</code></td><td>Derives current balance per account from <code>opening_balance</code> + active credits &minus; active debits (Rule 5).</td></tr>
+      <tr><td><code>view_budget_utilization</code></td><td>Computes spent amount, remaining allowance, and utilization % excluding transfers and soft-deleted rows (Rule 7).</td></tr>
+      <tr><td><code>view_monthly_cashflow</code></td><td>Aggregates monthly external income, external expense, and net savings per user.</td></tr>
+      <tr><td><code>view_upcoming_recurrences</code></td><td>Lists active recurring bills with <code>days_until_due</code> relative to <code>CURRENT_DATE</code>.</td></tr>
+      <tr><td><code>view_goal_progress</code></td><td>Computes completion percentage, remaining target amount, and days remaining for each savings goal.</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    <code>database/demo_queries.sql</code> provides <strong>16 labelled query demonstrations</strong> covering metadata
+    inspection, view queries, double-entry verification, window functions, and audit inspection:
+  </p>
+  <table>
+    <thead><tr><th style="width:14mm;">No.</th><th>Query demonstration in <code>database/demo_queries.sql</code></th></tr></thead>
+    <tbody>
+      <tr><td>Q01</td><td>List all base tables and views (<code>SHOW FULL TABLES</code>)</td></tr>
+      <tr><td>Q02</td><td>Inspect physical structure of <code>transactions</code></td></tr>
+      <tr><td>Q03</td><td>List active users and owned account counts</td></tr>
+      <tr><td>Q04</td><td>Display derived account balances (<code>view_account_balances</code>)</td></tr>
+      <tr><td>Q05</td><td>Calculate total net worth per user across active accounts</td></tr>
+      <tr><td>Q06</td><td>Report category budget utilization excluding transfers (<code>view_budget_utilization</code>)</td></tr>
+      <tr><td>Q07</td><td>Identify near-limit or overspent budgets (<code>utilization_pct &gt;= 80.00</code>)</td></tr>
+      <tr><td>Q08</td><td>Summarize monthly income, expense, and net savings (<code>view_monthly_cashflow</code>)</td></tr>
+      <tr><td>Q09</td><td>Verify paired debit/credit internal transfer entries via self-join</td></tr>
+      <tr><td>Q10</td><td>Compute running account ledger balance using <code>SUM() OVER (...)</code> window function</td></tr>
+      <tr><td>Q11</td><td>Calculate month-over-month expense delta using <code>LAG() OVER (...)</code></td></tr>
+      <tr><td>Q12</td><td>Rank expense categories per user using <code>DENSE_RANK() OVER (...)</code></td></tr>
+      <tr><td>Q13</td><td>List upcoming recurring bills due within 30 days</td></tr>
+      <tr><td>Q14</td><td>Display savings goal completion percentages and remaining days</td></tr>
+      <tr><td>Q15</td><td>Inspect full audit trail of corrected transactions with JSON snapshots</td></tr>
+      <tr><td>Q16</td><td>Generate executive dashboard summary totals for a user</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">3.11 Representative SQL and analytical examples</h2>
+  <p>The following excerpts from <code>database/personal_finance.sql</code> and <code>database/demo_queries.sql</code> illustrate derived view logic and window-function analytics.</p>
+
+  <pre>-- Derived account balances (Rule 5)
+SELECT username, account_name, account_type, opening_balance, current_balance
+FROM view_account_balances
+ORDER BY username, account_id;
+
+-- Budget utilization excluding internal transfers (Rule 7)
+SELECT username, category_name, target_amount, spent_amount, remaining_amount, utilization_pct
+FROM view_budget_utilization
+WHERE utilization_pct &gt;= 80.00
+ORDER BY utilization_pct DESC;
+
+-- Running account ledger balance via SQL Window Function (Q10)
+SELECT
+    t.transaction_id, a.account_name, t.transaction_date, t.entry_type, t.amount,
+    a.opening_balance + SUM(
+        CASE WHEN t.entry_type = 'Credit' THEN t.amount ELSE -t.amount END
+    ) OVER (PARTITION BY t.account_id ORDER BY t.transaction_date, t.transaction_id) AS running_balance
+FROM transactions AS t
+JOIN accounts AS a ON a.account_id = t.account_id
+WHERE t.is_deleted = 0;</pre>
+
+  <h2 class="section-title">3.12 Security, privacy, and data-integrity controls</h2>
+  <p>
+    Passwords are modelled via <code>password_hash</code> (never plaintext), and demonstration seed records use
+    non-sensitive placeholder hashes and synthetic demo emails. At the database privilege boundary, application roles
+    should be granted <code>SELECT</code> on views and <code>EXECUTE</code> on stored procedures
+    (<code>sp_create_transfer</code>, <code>sp_correct_transaction</code>, <code>sp_post_recurrence</code>) while
+    restricting direct table <code>DELETE</code> and <code>UPDATE</code> privileges in addition to trigger guards.
+  </p>
+</div>
+
+<!-- ==================== CHAPTER 4 ==================== -->
+<div class="chapter-start">
+  <h1 class="chapter-title">Chapter 4 &mdash; Results and Discussion</h1>
+
+  <h2 class="section-title">4.1 Demonstration dataset</h2>
+  <p>
+    <code>database/seed_data.sql</code> defines a demonstration dataset totaling <strong>54 tuples</strong> across all
+    eight relations, including an atomic transfer executed via <code>sp_create_transfer</code> and one audited receipt
+    correction executed via <code>sp_correct_transaction</code>.
+  </p>
+  <table>
+    <thead><tr><th style="width:55mm;">Relation</th><th style="width:30mm;">Seed tuples</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>3</td><td>Synthetic demonstration profiles (<code>arjun_demo</code>, <code>meera_demo</code>, <code>rohan_demo</code>)</td></tr>
+      <tr><td><code>accounts</code></td><td>7</td><td>Bank, Credit, and Cash accounts across the 3 users</td></tr>
+      <tr><td><code>categories</code></td><td>10</td><td>2 Income, 7 Expense, and 1 Transfer category</td></tr>
+      <tr><td><code>transactions</code></td><td>18</td><td>15 base entries + 2 transfer pair rows + 1 audited correction replacement</td></tr>
+      <tr><td><code>budgets</code></td><td>6</td><td>November 2026 category budgets for users 1 and 2</td></tr>
+      <tr><td><code>goals</code></td><td>4</td><td>Active and achieved savings targets</td></tr>
+      <tr><td><code>recurrences</code></td><td>5</td><td>Monthly and yearly recurring bills with future due dates</td></tr>
+      <tr><td><code>audit_log</code></td><td>1</td><td>Generated by <code>sp_correct_transaction</code> correcting transaction #12</td></tr>
+      <tr><td><strong>Total</strong></td><td><strong>54</strong></td><td>Consistent across all 8 base tables</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">4.2 Test inventory and expected outcomes</h2>
+  <p>
+    <code>tests/run_tests.sql</code> defines a procedural SQL test harness (<code>sp_run_sql_unit_tests</code>) with
+    <strong>11 automated unit test cases</strong> covering Business Rules 1 through 10. Each test case and its
+    expected MySQL 8.0 enforcement outcome are summarized below.
+  </p>
+  <table>
+    <thead><tr><th style="width:14mm;">Test</th><th style="width:18mm;">Rule</th><th style="width:65mm;">Test scenario</th><th>Expected SQL outcome (from DDL/handlers)</th></tr></thead>
+    <tbody>
+      <tr><td>T01</td><td>Rule 1</td><td>Insert duplicate <code>account_name</code> for user 1</td><td>Rejected with MySQL error 1062 (<code>uq_user_account_name</code>)</td></tr>
+      <tr><td>T02</td><td>Rule 2</td><td>Insert transaction with invalid <code>category_id = 99999</code></td><td>Rejected with MySQL error 1452 (<code>fk_tx_category</code>)</td></tr>
+      <tr><td>T03</td><td>Rule 3</td><td>Insert transaction with <code>amount = -50.00</code></td><td>Rejected with MySQL error 3819 (<code>chk_tx_amount_pos</code>)</td></tr>
+      <tr><td>T04</td><td>Rule 4</td><td>Call <code>sp_create_transfer</code> with identical source/dest</td><td>Rejected with <code>SQLSTATE '45000'</code></td></tr>
+      <tr><td>T05</td><td>Rule 4/5</td><td>Valid <code>sp_create_transfer(1, 2, 10, 2500.00, ...)</code></td><td>Combined user balance in <code>view_account_balances</code> unchanged</td></tr>
+      <tr><td>T06</td><td>Rule 6</td><td>Insert budget with <code>period_end &lt; period_start</code></td><td>Rejected with MySQL error 3819 (<code>chk_budget_period</code>)</td></tr>
+      <tr><td>T07</td><td>Rule 7</td><td>Check <code>view_budget_utilization</code> for transfer category</td><td>Zero transfer spending counted toward budget usage</td></tr>
+      <tr><td>T08</td><td>Rule 8</td><td>Insert recurrence with <code>next_due_date = CURRENT_DATE</code></td><td>Rejected by <code>trg_recurrences_before_insert</code> (<code>45000</code>)</td></tr>
+      <tr><td>T09</td><td>Rule 9</td><td>Insert goal with <code>target_date = created_date</code></td><td>Rejected with MySQL error 3819 (<code>chk_goal_dates</code>)</td></tr>
+      <tr><td>T10</td><td>Rule 10a</td><td>Execute raw <code>DELETE FROM transactions WHERE transaction_id = 1</code></td><td>Blocked by <code>trg_transactions_before_delete</code> (<code>45000</code>)</td></tr>
+      <tr><td>T11</td><td>Rule 10b</td><td>Execute raw <code>UPDATE transactions SET amount = 1.00</code></td><td>Blocked by <code>trg_transactions_before_update</code> (<code>45000</code>)</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">4.3 Proposed evaluation cases and boundary checks</h2>
+  <p>
+    Beyond unit rules, full integration evaluation should verify: (a) concurrent calls to <code>sp_create_transfer</code>
+    between accounts <code>(1, 2)</code> and <code>(2, 1)</code> to confirm ascending lock ordering prevents deadlocks;
+    (b) attempting <code>sp_correct_transaction</code> on a linked transfer row (expected rejection instructing pair
+    reversal); and (c) executing <code>sp_post_recurrence</code> across month-end boundaries (e.g., January 31 advancing
+    via <code>DATE_ADD(..., INTERVAL 1 MONTH)</code>).
+  </p>
+
+  <h2 class="section-title">4.4 Results interpretation</h2>
+  <p>
+    The authored DDL, migrations, triggers, stored procedures, views, seed dataset, and test harness form a complete,
+    self-consistent relational database implementation matching all ten rules of the synopsis. Execution logs, runtime
+    versions, and <code>EXPLAIN</code> plans can be captured directly from a local MySQL 8.0 deployment using the
+    provided scripts.
+  </p>
+
+  <h2 class="section-title">4.5 Parallel database and performance discussion</h2>
+  <p>
+    While <code>personal_finance_db</code> targets a single-node MySQL 8.0 InnoDB server, larger multi-tenant fintech
+    deployments scale using parallel database architectures:
+  </p>
+  <table>
+    <thead><tr><th style="width:36mm;">Architecture</th><th>Relevance to personal finance workloads</th></tr></thead>
+    <tbody>
+      <tr><td>Shared memory</td><td>Multi-core execution accelerates analytical aggregations (<code>view_monthly_cashflow</code>, window functions) over in-memory InnoDB buffer pools.</td></tr>
+      <tr><td>Shared disk</td><td>Compute nodes share storage while coordinating row locks for concurrent account transfers and recurrence posting.</td></tr>
+      <tr><td>Shared nothing</td><td>Horizontal sharding by <code>user_id</code> localizes each user&rsquo;s accounts, transactions, budgets, and goals onto one partition without cross-shard transfer locks.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">4.6 Index design and optimization opportunities</h2>
+  <p>
+    Migration <code>V5__indexes.sql</code> defines seven targeted secondary indexes aligned with the primary view and
+    query predicates:
+  </p>
+  <table>
+    <thead><tr><th style="width:50mm;">Workload</th><th>Supporting index / key</th></tr></thead>
+    <tbody>
+      <tr><td>Account ledger &amp; balance view</td><td><code>idx_tx_account_date (account_id, transaction_date, is_deleted)</code></td></tr>
+      <tr><td>Budget utilization &amp; category rank</td><td><code>idx_tx_category_date (category_id, transaction_date, is_deleted)</code></td></tr>
+      <tr><td>Active budget lookup</td><td><code>idx_budgets_user_period (user_id, period_start, period_end)</code></td></tr>
+      <tr><td>Goal dashboard filtering</td><td><code>idx_goals_user_status (user_id, status)</code></td></tr>
+      <tr><td>Upcoming due bills scan</td><td><code>idx_rec_due_active (next_due_date, is_active)</code></td></tr>
+      <tr><td>Audit history lookup</td><td><code>idx_audit_table_record (table_name, record_id)</code> and <code>idx_audit_changed_at</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">4.7 Requirement coverage and Database DevOps</h2>
+  <table>
+    <thead><tr><th style="width:48mm;">CSL0311 / Synopsis area</th><th>Status in project repository</th></tr></thead>
+    <tbody>
+      <tr><td>Stakeholders &amp; 10 business rules</td><td>All 10 rules formally specified and mapped to DDL, views, triggers, and procedures.</td></tr>
+      <tr><td>ER model &amp; BCNF design</td><td>7-entity Chen ER diagram (Fig 3.1), 8-table Physical ER diagram (Fig 3.2), and BCNF proof.</td></tr>
+      <tr><td>Keys, checks, views, procedures</td><td>10 FKs, 10 CHECKs, 5 views, 3 triggers, and 3 transactional stored procedures.</td></tr>
+      <tr><td>Advanced SQL portfolio</td><td>16 labelled queries including <code>SUM() OVER</code>, <code>LAG()</code>, and <code>DENSE_RANK()</code>.</td></tr>
+      <tr><td>Versioned migrations (DevOps)</td><td>5 sequential Flyway-style scripts: <code>V1__core_tables.sql</code> through <code>V5__indexes.sql</code>.</td></tr>
+      <tr><td>Seed data &amp; SQL unit tests</td><td>54-tuple seed script and 11-case procedural test suite (<code>tests/run_tests.sql</code>).</td></tr>
+      <tr><td>Large-scale benchmarking</td><td>10,000-row synthetic load testing and <code>EXPLAIN ANALYZE</code> profiling outlined in future work.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section-title">4.8 Reproducible setup (local)</h2>
+  <p>
+    To deploy and verify the database locally on a MySQL 8.0+ instance, create an empty target schema and run either the
+    unified script or the five migrations sequentially, followed by the seed dataset, query portfolio, and unit test suite:
+  </p>
+  <pre>mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS personal_finance_db;"
+mysql -u root -p personal_finance_db &lt; database/personal_finance.sql
+mysql -u root -p personal_finance_db &lt; database/seed_data.sql
+mysql -u root -p personal_finance_db &lt; database/demo_queries.sql
+mysql -u root -p personal_finance_db &lt; tests/run_tests.sql
+
+# Optional full-stack web portal (requires Node.js 18+)
+cd backend &amp;&amp; npm install &amp;&amp; npm start
+# Or open frontend/index.html directly in any browser in offline demo mode</pre>
+</div>
+
+<!-- ==================== CHAPTER 5 ==================== -->
+<div class="chapter-start">
+  <h1 class="chapter-title">Chapter 5 &mdash; Conclusion and Future Work</h1>
+
+  <h2 class="section-title">5.1 Conclusion</h2>
+  <p>
+    The <strong>Personal Finance &amp; Budgeting System</strong> demonstrates how rigorous relational database
+    engineering eliminates the fragility of spreadsheet-based personal finance tracking. By translating seven core
+    conceptual entities and one supporting audit table into a BCNF schema backed by 10 foreign keys, 10 named
+    <code>CHECK</code> constraints, 5 SQL views, 3 triggers, and 3 transactional stored procedures, the database enforces
+    financial correctness structurally at the engine boundary.
+  </p>
+  <p>
+    Key architectural outcomes include: (1) keeping account balances and budget utilization strictly derived via views to
+    prevent balance drift; (2) guaranteeing atomic, deadlock-safe internal transfers via deterministic row locking in
+    <code>sp_create_transfer</code>; (3) preserving immutable financial history through trigger guards and JSON-backed
+    <code>audit_log</code> entries; and (4) organizing the schema as versioned Database-as-Code migrations
+    (<code>V1</code>&ndash;<code>V5</code>).
+  </p>
+
+  <h2 class="section-title">5.2 Limitations and future work</h2>
+  <table>
+    <thead><tr><th style="width:45mm;">Current limitation</th><th>Recommended enhancement</th></tr></thead>
+    <tbody>
+      <tr><td>Pair reversal for linked transfers</td><td>Add a dedicated <code>sp_reverse_transfer</code> procedure to reverse both linked legs atomically in one audit event.</td></tr>
+      <tr><td>Single-currency reporting</td><td>Introduce an exchange-rate table to normalize multi-currency accounts into a user&rsquo;s base currency.</td></tr>
+      <tr><td>Live execution &amp; scale benchmarking</td><td>Execute <code>run_tests.sql</code> on MySQL 8.0 and generate 10,000+ synthetic transactions to profile index plans with <code>EXPLAIN ANALYZE</code>.</td></tr>
+      <tr><td>Month-end recurrence drift</td><td>Store an anchor billing day on <code>recurrences</code> so monthly schedules on the 31st recover gracefully after February.</td></tr>
+      <tr><td>Application &amp; API integration</td><td>Build a REST/GraphQL service layer invoking the stored procedures and exposing read-only dashboards over the 5 SQL views.</td></tr>
+    </tbody>
+  </table>
+
+  <h1 class="chapter-title" style="margin-top: 10mm;">References</h1>
+  <div class="ref-item">[1] Ishant Khare, Ritik Goswami, and Ayush Raj, <em>A Project Synopsis on Personal Finance &amp; Budgeting</em>, Database Management System (CSL0311), Dept. of CSA, ITM University, Gwalior, 2026.</div>
+  <div class="ref-item">[2] ITM University, Gwalior, <em>Database Management Systems (CSL0311) Problem-Based Learning (PBL) Guidelines and Report Format</em>, 2026.</div>
+  <div class="ref-item">[3] R. Elmasri and S. B. Navathe, <em>Fundamentals of Database Systems</em>, 7th ed., Pearson Education, 2016.</div>
+  <div class="ref-item">[4] A. Silberschatz, H. F. Korth, and S. Sudarshan, <em>Database System Concepts</em>, 7th ed., McGraw-Hill, 2020.</div>
+  <div class="ref-item">[5] Oracle Corporation, <em>MySQL 8.0 Reference Manual &mdash; Constraints, Views, Stored Programs, Triggers, and InnoDB Locking</em>, 2026.</div>
+
+  <h2 class="section-title" style="margin-top: 8mm;">Appendix A &mdash; Source Inventory</h2>
+  <table>
+    <thead><tr><th style="width:65mm;">Repository path</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td><code>database/personal_finance.sql</code></td><td>Unified MySQL 8.0 schema (8 tables, 5 views, 3 triggers, 3 procedures)</td></tr>
+      <tr><td><code>migrations/V1__core_tables.sql</code> &ndash; <code>V5__indexes.sql</code></td><td>Incremental Database-as-Code schema migration scripts</td></tr>
+      <tr><td><code>database/seed_data.sql</code></td><td>54-tuple demonstration dataset including transfer and audited correction</td></tr>
+      <tr><td><code>database/demo_queries.sql</code></td><td>16 labelled reporting and window-function SQL demonstrations</td></tr>
+      <tr><td><code>tests/run_tests.sql</code></td><td>11 SQL unit tests (<code>T01</code>&ndash;<code>T11</code>) verifying Business Rules 1&ndash;10</td></tr>
+      <tr><td><code>scripts/setup_db.ps1</code>, <code>setup_migrations.ps1</code></td><td>Windows PowerShell deployment and migration runners</td></tr>
+      <tr><td><code>backend/server.js</code>, <code>db.js</code>, <code>package.json</code></td><td>Express + <code>mysql2</code> REST API wired to views and stored procedures</td></tr>
+      <tr><td><code>frontend/index.html</code>, <code>styles.css</code>, <code>app.js</code></td><td>Interactive Personal Finance &amp; Budgeting web dashboard (live API &amp; offline demo)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>
